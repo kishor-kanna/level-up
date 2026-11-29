@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#0f1a22"/><stop offset="1" stop-color="#06080c"/></radialGradient>
+    <filter id="g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate(256 262)" filter="url(#g)">
+    <polygon points="0,-170 147.2,-85 147.2,85 0,170 -147.2,85 -147.2,-85" fill="none" stroke="#2ef2e4" stroke-width="22" stroke-linejoin="round"/>
+    <polygon points="0,-82 71,-41 71,41 0,82 -71,41 -71,-41" fill="#2ef2e4"/>
+  </g>
+</svg>

@@ -1,0 +1,73 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/saira/wdth.css';
+
+@theme {
+  --font-sans: 'Saira Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-void: #06080c;
+  --color-deck: #0c1117;
+  --color-deck-2: #111821;
+  --color-seam: #1a2430;
+  --color-ink: #e4ecf2;
+  --color-dim: #7a8796;
+  --color-faint: #3a4654;
+  --color-ion: #2ef2e4;
+  --color-ion-deep: #0e8f8a;
+  --color-flux: #8c7bff;
+  --color-ember: #ffb547;
+  --color-rose: #ff6b86;
+}
+
+:root {
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body, #root { min-height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--color-void);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-stretch: 100%;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+  background-image:
+    radial-gradient(1200px 600px at 70% -10%, rgba(46, 242, 228, 0.06), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(140, 123, 255, 0.05), transparent 60%);
+  background-attachment: fixed;
+}
+
+.wide { font-stretch: 125%; }
+.narrow { font-stretch: 80%; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+.panel {
+  background: linear-gradient(180deg, rgba(17, 24, 33, 0.9), rgba(12, 17, 23, 0.9));
+  border: 1px solid var(--color-seam);
+  border-radius: 14px;
+}
+
+.hairline { border-color: var(--color-seam); }
+
+.glow-ion { filter: drop-shadow(0 0 6px rgba(46, 242, 228, 0.55)); }
+
+@layer base {
+  input, textarea, button, select { font: inherit; color: inherit; }
+  input[type='text'], input[type='number'], textarea { background: transparent; }
+}
+
+:focus-visible { outline: 2px solid var(--color-ion); outline-offset: 2px; border-radius: 6px; }
+
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
+.pb-nav { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) { .pb-nav { padding-bottom: 48px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spin-slow 90s linear infinite; transform-origin: center; transform-box: fill-box; }
