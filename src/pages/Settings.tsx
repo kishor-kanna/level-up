@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2, Upload, Download, Volume2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Download, Music, Plus, RotateCcw, Trash2, Upload, Volume2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button, PageHeader, Segmented, Toggle } from '../components/ui'
 import { useGame } from '../hooks/game'
@@ -220,8 +220,17 @@ function ObjectiveRow({ o, first, last, inPolygon, onRemove }: { o: Objective; f
 
 function SoundBlock() {
   const { settings } = useGame()
+  const musicOn = settings.musicOn ?? true
   return (
-    <Block title="Sound">
+    <Block title="Sound and music">
+      <div className="flex items-center justify-between">
+        <span className="text-sm">8-bit soundtrack</span>
+        <Toggle on={musicOn} onChange={(v) => void updateSettings({ musicOn: v })} label="Background music" />
+      </div>
+      <div className={`flex items-center gap-3 mt-4 mb-6 ${musicOn ? '' : 'opacity-40 pointer-events-none'}`}>
+        <Music size={16} className="text-dim" />
+        <input type="range" min={0} max={1} step={0.05} value={settings.musicVolume ?? 0.5} onChange={(e) => void updateSettings({ musicVolume: Number(e.target.value) })} className="flex-1 accent-[#2ef2e4]" aria-label="Music volume" />
+      </div>
       <div className="flex items-center justify-between">
         <span className="text-sm">Sound effects</span>
         <Toggle on={settings.soundOn} onChange={(v) => void updateSettings({ soundOn: v })} label="Sound effects" />
@@ -282,6 +291,7 @@ function InstallBlock() {
         <li><span className="text-ink">iPhone:</span> open this page in Safari, tap Share, then Add to Home Screen.</li>
         <li><span className="text-ink">Android:</span> open in Chrome, tap the menu, then Install app.</li>
         <li>On iPhone, the home-screen app keeps its own data separate from Safari. Do your check-ins in the installed app.</li>
+        <li>No sound on iPhone? Check the silent switch on the side of the phone. iOS mutes web audio when it's on.</li>
       </ul>
     </Block>
   )

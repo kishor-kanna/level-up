@@ -11,8 +11,8 @@ export function configureSound(on: boolean, vol: number) {
   if (master) master.gain.value = volume * 0.5
 }
 
-function ac(): AudioContext | null {
-  if (!enabled) return null
+/** Shared AudioContext (created lazily; must be resumed from a user gesture on iOS). */
+export function getAudio(): AudioContext | null {
   try {
     if (!ctx) {
       const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
@@ -27,6 +27,10 @@ function ac(): AudioContext | null {
   } catch {
     return null
   }
+}
+
+function ac(): AudioContext | null {
+  return enabled ? getAudio() : null
 }
 
 interface ToneOpts { freq: number; to?: number; type?: OscillatorType; at?: number; dur?: number; gain?: number; attack?: number }

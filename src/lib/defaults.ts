@@ -43,6 +43,8 @@ export function defaultSettings(): Settings {
     ],
     celebratedLevels: 0,
     includeAiPrompt: true,
+    musicOn: true,
+    musicVolume: 0.5,
     createdAt: Date.now(),
   }
 }

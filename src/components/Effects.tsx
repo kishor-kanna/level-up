@@ -8,6 +8,9 @@ import type { LevelRecord } from '../lib/engine'
 import { XP } from '../lib/engine'
 import { shortName } from '../lib/labels'
 import { configureSound, haptic, sfx } from '../lib/sound'
+import { setMusicVolume, startMusic, stopMusic } from '../lib/music'
+import { cloudConfigured, pushSummary } from '../lib/cloud'
+import { publicSummary } from '../lib/summary'
 import { AchievementIcon } from './Icons'
 import Polygon from './Polygon'
 
@@ -21,6 +24,32 @@ export default function Effects() {
   celebrated.current = Math.max(celebrated.current, settings.celebratedLevels)
 
   useEffect(() => { configureSound(settings.soundOn, settings.volume) }, [settings.soundOn, settings.volume])
+
+  // Background music: browsers only allow audio after a tap, so start on the first interaction.
+  const musicOn = settings.musicOn ?? true
+  useEffect(() => { setMusicVolume(settings.musicVolume ?? 0.5) }, [settings.musicVolume])
+  useEffect(() => {
+    if (!musicOn) { stopMusic(); return }
+    const kick = () => { if (document.visibilityState === 'visible') startMusic() }
+    const vis = () => (document.visibilityState === 'visible' ? kick() : stopMusic())
+    window.addEventListener('pointerdown', kick)
+    window.addEventListener('keydown', kick)
+    document.addEventListener('visibilitychange', vis)
+    kick()
+    return () => {
+      window.removeEventListener('pointerdown', kick)
+      window.removeEventListener('keydown', kick)
+      document.removeEventListener('visibilitychange', vis)
+    }
+  }, [musicOn])
+
+  // Party sync: share only the public summary, a moment after it changes.
+  const summaryKey = cloudConfigured ? JSON.stringify(publicSummary(game)) : ''
+  useEffect(() => {
+    if (!summaryKey) return
+    const t = setTimeout(() => void pushSummary(JSON.parse(summaryKey)), 1500)
+    return () => clearTimeout(t)
+  }, [summaryKey])
 
   useEffect(() => {
     void ensureQuest(weekStart(today), active, game.config.objectiveIds)
@@ -65,7 +94,7 @@ export default function Effects() {
       <AnimatePresence>
         {levelUp && <LevelUpOverlay key={levelUp.level} rec={levelUp} chargePerSide={game.config.chargePerSide} nameOf={(id) => shortName(objectives.find((o) => o.id === id))} onClose={closeLevelUp} />}
       </AnimatePresence>
-      <div className="fixed z-40 left-1/2 -translate-x-1/2 top-[calc(env(safe-area-inset-top)+12px)] lg:left-auto lg:right-6 lg:translate-x-0 flex flex-col gap-2 w-[min(92vw,360px)] pointer-events-none">
+      <div className="fixed z-40 left-1/2 -translate-x-1/2 top-[calc(env(safe-area-inset-top)+62px)] lg:top-6 lg:left-auto lg:right-6 lg:translate-x-0 flex flex-col gap-2 w-[min(92vw,360px)] pointer-events-none">
         <AnimatePresence>
           {toasts.slice(0, 1).map((a) => (
             <motion.div key={a.id} initial={{ opacity: 0, y: -16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -10 }}

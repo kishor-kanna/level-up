@@ -58,6 +58,19 @@ Levels, XP, streaks and stats are never saved incrementally. Every time data cha
 - **Skill tree**: each objective feeds one attribute (Fitness, Intellect, Career, Finance, Discipline). Nodes unlock at 1, 5, 10, 25, 50, 100, 200, 365 and 500 completions.
 - **Weekly quest**: picked deterministically per week. You can swap it once.
 
+## Party (multi-user)
+Friends join a private party with a code (e.g. `WOLF-4821`) or an invite link, and see each other on a leaderboard sorted by level, streak or XP.
+
+- **Backend:** Supabase on the free tier, with anonymous sign-in. The schema and access rules are in `supabase/setup.sql`.
+- **Privacy:** the only data uploaded is a public summary: name, level, levels completed, per-side polygon charge (**no objective names**), current and best streak, last active date, and rank/XP. Check-ins, objectives, journal, mood and hours never leave the device.
+- **Access rules:** you can read your own row and rows in your party, and write only your own row. Party codes are only readable by their members.
+- Sync is automatic, about 1.5 s after your progress changes, with live updates through Supabase Realtime. The last-known party is cached for offline use.
+- A friend's streak shows as 0 if their last activity was more than a day ago, even if they haven't opened the app to update it.
+- To configure, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` at build time.
+
+## Soundtrack
+An 8-bit loop in A minor is sequenced live with Web Audio: triangle bass, square arpeggio and lead, and noise drums. It starts on your first tap (browsers block autoplay) and pauses when the app is in the background. It has its own toggle and volume, separate from the sound effects.
+
 ## Develop
 ```bash
 npm install

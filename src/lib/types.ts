@@ -54,6 +54,9 @@ export interface Settings {
   /** Number of completed polygon levels the user has already seen celebrated. */
   celebratedLevels: number
   includeAiPrompt: boolean
+  /** Optional for records created before music existed. */
+  musicOn?: boolean
+  musicVolume?: number
   createdAt: number
 }
 

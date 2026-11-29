@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { BarChart3, CalendarCheck, Hexagon, LayoutGrid, NotebookPen, Settings as Cog, Volume2, VolumeX } from 'lucide-react'
+import { BarChart3, CalendarCheck, Hexagon, LayoutGrid, Music, NotebookPen, Settings as Cog, Users, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import Effects from './components/Effects'
 import { GameProvider, useGame } from './hooks/game'
@@ -9,6 +9,7 @@ import type { Page } from './nav'
 import CheckIn from './pages/CheckIn'
 import Dashboard from './pages/Dashboard'
 import Journal from './pages/Journal'
+import Party from './pages/Party'
 import Progression from './pages/Progression'
 import Review from './pages/Review'
 import Settings from './pages/Settings'
@@ -19,6 +20,7 @@ const NAV: { id: Page; label: string; icon: typeof Hexagon }[] = [
   { id: 'journal', label: 'Journal', icon: NotebookPen },
   { id: 'progression', label: 'Progress', icon: Hexagon },
   { id: 'review', label: 'Review', icon: BarChart3 },
+  { id: 'party', label: 'Party', icon: Users },
   { id: 'settings', label: 'Settings', icon: Cog },
 ]
 
@@ -65,6 +67,15 @@ function Shell() {
     </button>
   )
 
+  const musicOn = settings.musicOn ?? true
+  const musicBtn = (
+    <button onClick={() => void updateSettings({ musicOn: !musicOn })} aria-label={musicOn ? 'Turn music off' : 'Turn music on'} title={musicOn ? 'Music on' : 'Music off'}
+      className={`relative size-10 grid place-items-center rounded-lg hover:bg-deck-2 ${musicOn ? 'text-ion' : 'text-dim'}`}>
+      <Music size={17} />
+      {!musicOn && <span className="absolute w-5 h-0.5 bg-dim rotate-45 rounded" />}
+    </button>
+  )
+
   return (
     <div className="min-h-dvh lg:flex">
       {/* Desktop sidebar */}
@@ -81,7 +92,7 @@ function Shell() {
                 className={`relative w-full flex items-center gap-3 h-10 px-3 rounded-lg text-sm transition-colors ${on ? 'text-ink bg-deck-2' : 'text-dim hover:text-ink'}`}>
                 {on && <motion.span layoutId="navmark" className="absolute left-0 top-2 bottom-2 w-0.5 rounded bg-ion" />}
                 <n.icon size={17} className={on ? 'text-ion' : ''} />
-                {n.id === 'dashboard' ? 'Dashboard' : n.id === 'progression' ? 'Progression' : n.id === 'review' ? 'Monthly review' : n.label}
+                {n.id === 'dashboard' ? 'Dashboard' : n.id === 'progression' ? 'Progression' : n.id === 'review' ? 'Monthly review' : n.id === 'party' ? 'Party' : n.label}
               </button>
             )
           })}
@@ -93,7 +104,7 @@ function Shell() {
           </div>
           <div className="flex items-center justify-between mt-3">
             <span className="text-xs text-faint">Saved on this device</span>
-            {muteBtn}
+            <span className="flex">{musicBtn}{muteBtn}</span>
           </div>
         </div>
       </aside>
@@ -105,7 +116,9 @@ function Shell() {
           <span className="wide font-semibold text-sm">Player One</span>
         </button>
         <div className="flex items-center">
+          {musicBtn}
           {muteBtn}
+          <button onClick={() => go('party')} aria-label="Party" className={`size-10 grid place-items-center rounded-lg hover:bg-deck-2 ${page === 'party' ? 'text-ion' : 'text-dim'}`}><Users size={18} /></button>
           <button onClick={() => go('settings')} aria-label="Settings" className={`size-10 grid place-items-center rounded-lg hover:bg-deck-2 ${page === 'settings' ? 'text-ion' : 'text-dim'}`}><Cog size={18} /></button>
         </div>
       </div>
@@ -119,6 +132,7 @@ function Shell() {
               {page === 'journal' && <Journal {...props} />}
               {page === 'progression' && <Progression {...props} />}
               {page === 'review' && <Review {...props} />}
+              {page === 'party' && <Party {...props} />}
               {page === 'settings' && <Settings {...props} />}
             </motion.div>
           </AnimatePresence>
@@ -128,7 +142,7 @@ function Shell() {
       {/* Mobile bottom nav */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-void/90 backdrop-blur border-t hairline pb-[env(safe-area-inset-bottom)]">
         <div className="grid grid-cols-5">
-          {NAV.filter((n) => n.id !== 'settings').map((n) => {
+          {NAV.filter((n) => n.id !== 'settings' && n.id !== 'party').map((n) => {
             const on = page === n.id
             return (
               <button key={n.id} onClick={() => go(n.id)} className={`relative flex flex-col items-center justify-center gap-1 h-16 text-[11px] ${on ? 'text-ion' : 'text-dim'}`}>
